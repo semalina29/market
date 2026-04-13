@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Как изменился клиент в 2026 — Квиз</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@400;500;600;700;800;900&family=Unbounded:wght@300;400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#DC2626;--dark:#111;--bg:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:20px}
+
+/* INTRO */
+#intro{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:60px 24px;position:relative}
+#intro::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(220,38,38,.06) 0%,transparent 60%);pointer-events:none}
+
+/* PROGRESS */
+.prog-wrap{position:sticky;top:0;z-index:100;background:var(--bg);padding:12px 0 8px;border-bottom:1px solid #eee}
+.prog-bar{height:4px;background:#eee;border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--red);transition:width .4s ease;border-radius:2px}
+.prog-text{font-size:12px;color:#999;margin-top:6px;text-align:center}
+
+/* QUESTION */
+.q-screen{display:none;animation:fadeUp .4s ease}.q-screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.q-context{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:16px}
+.q-persona{display:block;font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--dark);margin-bottom:6px}
+.q-title{font-size:clamp(17px,3vw,20px);font-weight:500;line-height:1.5;margin-bottom:24px;color:#333}
+.q-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.q-opt{padding:16px 20px;border:2px solid #eee;border-radius:10px;font-size:15px;line-height:1.5;cursor:pointer;transition:all .2s;text-align:left;background:#fff;font-family:'DM Sans',sans-serif;color:#333}
+.q-opt:hover{border-color:var(--red);background:rgba(220,38,38,.03)}
+.q-opt.correct{border-color:#16a34a;background:#f0fdf4}
+.q-opt.wrong{border-color:var(--red);background:#fef2f2}
+
+/* INSIGHT */
+.insight{display:none;background:#111;color:#fff;border-radius:12px;padding:24px;margin:20px 0;animation:fadeUp .3s ease}
+.insight.show{display:block}
+.insight-label{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:8px}
+.insight-text{font-size:15px;line-height:1.7;color:#ccc}
+.insight-text strong{color:#fff}
+.insight-text .r{color:var(--red);font-weight:700}
+
+/* DATA INSERT */
+.data-insert{background:#fafafa;border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:20px 24px;margin:28px 0}
+.data-insert .di-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:6px}
+.data-insert .di-text{font-size:14px;line-height:1.6;color:#555}
+.data-insert .di-text strong{color:var(--dark)}
+
+/* BUTTONS */
+.next-btn{display:none;padding:14px 32px;background:var(--red);color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;margin-top:12px}
+.next-btn:hover{opacity:.9}.next-btn.show{display:inline-block}
+.start-btn{padding:18px 48px;background:var(--red);color:#fff;border:none;border-radius:12px;font-size:18px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.start-btn:hover{opacity:.9;transform:translateY(-1px)}
+
+/* RESULTS */
+#results{display:none;animation:fadeUp .5s ease}
+.res-score{font-family:'Playfair Display',serif;font-size:64px;font-weight:900;color:var(--red);text-align:center;margin:20px 0 8px}
+.res-verdict{text-align:center;font-size:20px;font-weight:700;margin-bottom:32px;line-height:1.4}
+.res-block{border:1px solid #eee;border-radius:12px;padding:24px;margin-bottom:16px}
+.res-block h4{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:8px}
+.res-block p{font-size:15px;color:#555;line-height:1.7}
+.final-cta{background:var(--dark);color:#fff;border-radius:16px;padding:40px 32px;margin:40px 0;text-align:center}
+.cta-btn{display:inline-block;padding:18px 48px;background:var(--red);color:#fff;border-radius:12px;font-size:18px;font-weight:700;text-decoration:none;transition:opacity .2s;margin-top:20px}
+.cta-btn:hover{opacity:.9}
+
+/* DEEP DIVE EMBED */
+.deep-dive-toggle{display:block;width:100%;padding:20px;background:#fafafa;border:2px solid #eee;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;text-align:center;transition:all .2s;font-family:'DM Sans',sans-serif;color:var(--dark);margin:32px 0 0}
+.deep-dive-toggle:hover{border-color:var(--red);background:rgba(220,38,38,.03)}
+</style>
+</head>
+<body>
+
+<!-- ═══════ INTRO ═══════ -->
+<div id="intro">
+  <div style="max-width:620px;position:relative;z-index:1">
+    <div style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:20px">Исследование · 2026</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2;margin-bottom:16px">
+      Как изменилось сознание клиента<br>и рынок рекламы в <span style="color:var(--red)">2026</span> году
+    </h1>
+    <p style="font-size:17px;color:#666;line-height:1.6;margin-bottom:12px">
+      10 ситуаций глазами бизнеса. Вы увидите, чего на самом деле хочет клиент, как он думает и принимает решения — и какого специалиста он ищет.
+    </p>
+    <p style="font-size:15px;color:#999;line-height:1.5;margin-bottom:32px">
+      Основано на данных рынка, реальных кейсах и аналитике 2025–2026
+    </p>
+    <button class="start-btn" onclick="startQuiz()">Узнать, как думает ваш клиент →</button>
+  </div>
+</div>
+
+<!-- ═══════ QUIZ ═══════ -->
+<div id="quiz-wrap" style="display:none">
+  <div class="wrap">
+    <div class="prog-wrap">
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="prog-text" id="prog-text">Вопрос 1 из 10</div>
+    </div>
+    <div style="padding:32px 0" id="q-container"></div>
+  </div>
+</div>
+
+<!-- ═══════ RESULTS ═══════ -->
+<div id="results" class="wrap" style="padding-top:40px;padding-bottom:40px"></div>
+
+<!-- DEEP DIVE — static HTML, hidden by default -->
+<div id="deep-dive-wrapper" style="display:none;max-width:720px;margin:0 auto;padding:0 20px">
+  <button onclick="toggleDeepDive()" style="display:block;width:100%;padding:20px;background:#fafafa;border:2px solid #eee;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;text-align:center;font-family:DM Sans,sans-serif;color:#111;margin:32px 0 0;transition:all .2s">
+    📊 Посмотреть подробнее: как изменился рынок и сознание клиента →
+  </button>
+  <div id="deep-dive-frame" style="display:none;margin-top:16px;border:1px solid #eee;border-radius:12px;overflow:hidden;padding:0">
+    <style id="mozg-scoped-style">
+#mozg-embed *{margin:0;padding:0;box-sizing:border-box}
+#mozg-embed{scroll-behavior:smooth}
+#mozg-embed{font-family:'Manrope',sans-serif;background:#fff;color:#1a1a1a;overflow-x:hidden;line-height:1.7}
+
+/* HERO */
+#mozg-embed .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px 40px;background:linear-gradient(180deg,#fff,#fafafa);position:relative}
+#mozg-embed .hero::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 20%,rgba(217,32,39,.04),transparent 50%),radial-gradient(circle at 30% 80%,rgba(217,32,39,.03),transparent 40%);pointer-events:none}
+#mozg-embed .hero>*{position:relative;z-index:1}
+#mozg-embed .badge{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#d92027;background:rgba(217,32,39,.06);border:1px solid rgba(217,32,39,.18);padding:8px 24px;border-radius:100px;margin-bottom:36px;animation:fadeIn 1s}
+#mozg-embed .hero h1{font-family:'Unbounded',sans-serif;font-size:clamp(30px,5.5vw,60px);font-weight:800;line-height:1.15;margin-bottom:20px;animation:up .8s ease .2s both}
+#mozg-embed .hero h1 span{color:#d92027}
+#mozg-embed .hero-sub{font-size:17px;color:#6b6b78;max-width:620px;margin-bottom:48px;animation:up .8s ease .4s both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+
+#mozg-embed .hero-blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:960px;width:100%;animation:up .8s ease .6s both}
+#mozg-embed .hb{border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:28px 24px;text-align:left;transition:all .3s;background:#fff}
+#mozg-embed .hb:hover{border-color:rgba(217,32,39,.25);box-shadow:0 8px 30px rgba(217,32,39,.06)}
+#mozg-embed .hb-icon{font-size:28px;margin-bottom:12px}
+#mozg-embed .hb-num{font-family:'Unbounded',sans-serif;font-size:28px;font-weight:800;color:#d92027;margin-bottom:4px}
+#mozg-embed .hb-title{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;margin-bottom:8px;line-height:1.4}
+#mozg-embed .hb-text{font-size:13px;color:#6b6b78;line-height:1.6}
+
+/* DIVIDER & SECTION */
+#mozg-embed .divider{max-width:960px;margin:0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.08),transparent)}
+#mozg-embed .sec{padding:80px 20px;max-width:960px;margin:0 auto}
+#mozg-embed .sec-title{font-family:'Unbounded',sans-serif;font-size:clamp(26px,4vw,44px);font-weight:700;text-align:center;margin-bottom:12px}
+#mozg-embed .sec-title span{color:#d92027}
+#mozg-embed .sec-sub{text-align:center;color:#6b6b78;max-width:580px;margin:0 auto 48px;font-size:15px}
+
+/* BRAIN CARDS */
+#mozg-embed .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+#mozg-embed .bc{border:1.5px solid rgba(0,0,0,.07);border-left:4px solid #d92027;border-radius:14px;padding:20px;cursor:pointer;transition:all .35s;background:#fff;position:relative}
+#mozg-embed .bc:hover{border-color:rgba(217,32,39,.3);background:rgba(217,32,39,.015);transform:translateX(4px)}
+#mozg-embed .bc.on{border-color:#d92027;background:rgba(217,32,39,.03);box-shadow:0 4px 20px rgba(217,32,39,.08);transform:translateX(4px)}
+#mozg-embed .bc-top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+#mozg-embed .bc-ico{font-size:24px}
+#mozg-embed .bc-lbl{font-family:'Unbounded',sans-serif;font-size:12px;font-weight:700;line-height:1.3}
+#mozg-embed .bc-tag{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#d92027;background:rgba(217,32,39,.07);padding:3px 10px;border-radius:100px;margin-left:auto}
+#mozg-embed .bc-hint{font-size:12px;color:#999;margin-top:4px}
+#mozg-embed .bc-arr{position:absolute;right:16px;top:50%;transform:translateY(-50%);transition:transform .3s;color:#ccc;font-size:18px}
+#mozg-embed .bc.on .bc-arr{transform:translateY(-50%) rotate(90deg);color:#d92027}
+
+/* ACCORDION */
+#mozg-embed .ad{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.4,0,.2,1);grid-column:1/-1}
+#mozg-embed .ad.open{max-height:8000px}
+#mozg-embed .ad-in{padding:24px 0 32px}
+
+/* FACT BLOCK — gray rounded */
+#mozg-embed .fact{background:#f5f5f6;border-radius:14px;padding:20px 24px;margin:16px 0;font-size:14px;line-height:1.7;color:#444}
+#mozg-embed .fact strong{color:#1a1a1a}
+#mozg-embed .fact-label{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;color:#d92027;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;display:block}
+
+/* SPEECH BUBBLE — client thinking */
+#mozg-embed .bubble-wrap{margin:20px 0}
+#mozg-embed .bubble-btn{display:inline-flex;align-items:center;gap:8px;font-family:'Unbounded',sans-serif;font-size:12px;font-weight:700;color:#d92027;cursor:pointer;padding:12px 24px;border:2px solid #d92027;border-radius:100px;background:#fff;transition:all .3s;user-select:none}
+#mozg-embed .bubble-btn:hover{background:rgba(217,32,39,.04)}
+#mozg-embed .bubble-btn.clicked{background:#d92027;color:#fff}
+#mozg-embed .bubble{display:none;margin-top:16px;animation:pop .4s ease}
+#mozg-embed .bubble.show{display:block}
+#mozg-embed .bubble-box{background:#f0f0f2;border-radius:20px 20px 20px 4px;padding:24px 28px;font-size:16px;line-height:1.6;color:#1a1a1a;position:relative;max-width:600px}
+#mozg-embed .bubble-box::after{content:'';position:absolute;bottom:-12px;left:24px;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:14px solid #f0f0f2}
+#mozg-embed .bubble-emoji{font-size:48px;margin-top:8px;display:block}
+
+/* ALEX RESPONSE */
+#mozg-embed .alex{display:none;margin-top:24px;animation:pop .4s ease .2s both}
+#mozg-embed .alex.show{display:flex}
+#mozg-embed .alex-ava{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#d92027,#b81c22);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;margin-right:16px;margin-top:4px}
+#mozg-embed .alex-body{flex:1}
+#mozg-embed .alex-name{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;color:#d92027;margin-bottom:6px}
+#mozg-embed .alex-text{font-size:14px;line-height:1.8;color:#333}
+#mozg-embed .alex-text .hl{background:linear-gradient(180deg,transparent 60%,rgba(217,32,39,.12) 60%);font-weight:700}
+
+/* REVEAL BLOCK */
+#mozg-embed .reveal{margin:16px 0}
+#mozg-embed .reveal-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#d92027;cursor:pointer;padding:10px 18px;border:1px solid rgba(217,32,39,.2);border-radius:10px;background:rgba(217,32,39,.03);transition:all .3s}
+#mozg-embed .reveal-btn:hover{background:rgba(217,32,39,.06)}
+#mozg-embed .reveal-content{max-height:0;overflow:hidden;transition:max-height .4s ease}
+#mozg-embed .reveal-content.open{max-height:800px}
+#mozg-embed .reveal-inner{padding:16px 0;font-size:14px;color:#555;line-height:1.7}
+
+/* NEEDS BOX */
+#mozg-embed .needs{background:linear-gradient(135deg,#d92027,#b81c22);border-radius:14px;padding:24px 28px;margin:24px 0;color:#fff;position:relative;overflow:hidden}
+#mozg-embed .needs::before{content:'🎯';position:absolute;right:-10px;top:-10px;font-size:80px;opacity:.1;pointer-events:none}
+#mozg-embed .needs-t{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;margin-bottom:14px;text-transform:uppercase;letter-spacing:1px;opacity:.85}
+#mozg-embed .needs-g{display:flex;flex-wrap:wrap;gap:8px}
+#mozg-embed .need{background:rgba(255,255,255,.18);border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;line-height:1.4}
+
+/* STAT CARDS */
+#mozg-embed .sr{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0}
+#mozg-embed .sc{flex:1;min-width:160px;background:rgba(0,0,0,.02);border:1px solid rgba(0,0,0,.06);border-radius:12px;padding:16px;text-align:center}
+#mozg-embed .sc .n{font-family:'Unbounded',sans-serif;font-size:24px;font-weight:800;color:#d92027}
+#mozg-embed .sc .l{font-size:11px;color:#888;margin-top:3px}
+
+/* PRESSURE TAGS */
+#mozg-embed .ptags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+#mozg-embed .ptag{font-size:12px;font-weight:600;padding:10px 18px;border-radius:10px;background:rgba(217,32,39,.05);border:1px solid rgba(217,32,39,.12);color:#b81c22;transition:all .3s}
+#mozg-embed .ptag:hover{background:rgba(217,32,39,.1);transform:scale(1.03)}
+
+/* BAR CHART */
+#mozg-embed .bars{margin:20px 0}
+#mozg-embed .brow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#mozg-embed .blbl{font-size:11px;width:130px;flex-shrink:0;text-align:right;color:#888}
+#mozg-embed .btrk{flex:1;height:24px;background:rgba(0,0,0,.04);border-radius:6px;overflow:hidden}
+#mozg-embed .bfil{height:100%;border-radius:6px;transition:width 1.2s cubic-bezier(.4,0,.2,1);width:0;display:flex;align-items:center;padding-left:8px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap}
+#mozg-embed .bfil.go{width:var(--w)}
+#mozg-embed .bfil.r{background:linear-gradient(90deg,#d92027,#e84545)}
+#mozg-embed .bfil.d{background:linear-gradient(90deg,#2a2a2a,#555)}
+#mozg-embed .bfil.g{background:linear-gradient(90deg,#aaa,#ccc)}
+
+/* QUIZ */
+#mozg-embed .qc{background:#f9f9fa;border:1px solid rgba(0,0,0,.06);border-radius:16px;padding:32px;margin-bottom:24px}
+#mozg-embed .qq{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:600;margin-bottom:6px;line-height:1.5}
+#mozg-embed .qctx{font-size:13px;color:#888;margin-bottom:20px}
+#mozg-embed .qopts{display:flex;flex-direction:column;gap:8px}
+#mozg-embed .qo{padding:14px 16px;border-radius:10px;border:1px solid rgba(0,0,0,.06);background:#fff;cursor:pointer;transition:all .3s;font-size:13px;display:flex;align-items:center;gap:10px}
+#mozg-embed .qo:hover{border-color:rgba(0,0,0,.15)}
+#mozg-embed .qo.sel{border-color:#d92027;background:rgba(217,32,39,.03)}
+#mozg-embed .qo.ok{border-color:#1a8a5c;background:rgba(26,138,92,.05)}
+#mozg-embed .qo.no{border-color:#d92027;background:rgba(217,32,39,.03);opacity:.5}
+#mozg-embed .qo .om{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:10px;font-weight:700;flex-shrink:0;transition:all .3s}
+#mozg-embed .qo.sel .om{border-color:#d92027;background:#d92027;color:#fff}
+#mozg-embed .qo.ok .om{border-color:#1a8a5c;background:#1a8a5c;color:#fff}
+#mozg-embed .qfb{margin-top:14px;padding:14px 16px;border-radius:10px;font-size:13px;line-height:1.7;display:none}
+#mozg-embed .qfb.sh{display:block}
+#mozg-embed .qfb.y{background:rgba(26,138,92,.05);border:1px solid rgba(26,138,92,.15)}
+#mozg-embed .qfb.n{background:rgba(217,32,39,.03);border:1px solid rgba(217,32,39,.12)}
+
+/* ROADMAP — SVG style */
+#mozg-embed .rm-sec{padding:80px 20px;max-width:900px;margin:0 auto}
+#mozg-embed .rm{position:relative;padding:40px 0}
+#mozg-embed .rm-line{position:absolute;left:50%;top:0;bottom:0;width:6px;background:#1a1a1a;border-radius:6px;transform:translateX(-50%)}
+#mozg-embed .rm-line::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:repeating-linear-gradient(180deg,transparent,transparent 10px,#fff 10px,#fff 20px)}
+#mozg-embed .rm-s{position:relative;display:flex;align-items:flex-start;margin-bottom:56px}
+#mozg-embed .rm-s:last-child{margin-bottom:0}
+#mozg-embed .rm-s:nth-child(odd){flex-direction:row;padding-right:calc(50% + 40px)}
+#mozg-embed .rm-s:nth-child(even){flex-direction:row-reverse;padding-left:calc(50% + 40px)}
+#mozg-embed .rm-dot{position:absolute;left:50%;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:15px;font-weight:800;color:#fff;z-index:2;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+#mozg-embed .rm-dot.red{background:#d92027}
+#mozg-embed .rm-dot.blk{background:#1a1a1a}
+#mozg-embed .rm-c{background:#f9f9fa;border:1.5px solid rgba(0,0,0,.06);border-radius:16px;padding:22px 26px;width:100%;transition:all .3s}
+#mozg-embed .rm-c:hover{border-color:rgba(217,32,39,.2);box-shadow:0 6px 24px rgba(217,32,39,.06)}
+#mozg-embed .rm-c h4{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;color:#d92027}
+#mozg-embed .rm-c p{font-size:13px;color:#555;line-height:1.6}
+
+/* CONCLUSION */
+#mozg-embed .concl{padding:80px 20px;max-width:780px;margin:0 auto}
+#mozg-embed .concl h2{font-family:'Unbounded',sans-serif;font-size:clamp(22px,3.5vw,36px);font-weight:800;margin-bottom:32px;line-height:1.25;text-align:center}
+#mozg-embed .concl-block{background:#f9f9fa;border-radius:16px;padding:28px;margin-bottom:20px;border:1px solid rgba(0,0,0,.05)}
+#mozg-embed .concl-block p{font-size:15px;line-height:1.85;color:#555}
+#mozg-embed .concl-block p strong{color:#1a1a1a}
+#mozg-embed .concl-block .accent{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;color:#d92027;display:block;margin-bottom:8px}
+#mozg-embed .concl-hl{background:linear-gradient(135deg,rgba(217,32,39,.04),rgba(217,32,39,.02));border:1.5px solid rgba(217,32,39,.12);border-radius:16px;padding:28px;margin:28px 0}
+#mozg-embed .concl-hl h3{font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:#d92027;margin-bottom:12px}
+#mozg-embed .concl-hl p{font-size:14px;line-height:1.8;color:#333}
+
+#mozg-embed .footer{text-align:center;padding:40px 20px;font-size:11px;color:#999;border-top:1px solid rgba(0,0,0,.06)}
+
+@media(max-width:768px){
+#mozg-embed .bg{grid-template-columns:1fr}.sr{flex-direction:column}.hero-blocks{grid-template-columns:1fr}
+#mozg-embed .blbl{width:90px;font-size:10px}.qc{padding:20px 16px}
+#mozg-embed .rm-s:nth-child(odd),#mozg-embed .rm-s:nth-child(even){flex-direction:column;padding:0 0 0 44px}
+#mozg-embed .rm-dot{left:0;transform:none}.rm-line{left:22px}
+#mozg-embed .needs-g{flex-direction:column}.bubble-box{font-size:14px}
+}
+</style>
+<div id="mozg-embed">
+
+<section class="hero">
+  <div class="badge">Исследование · Март 2026</div>
+  <h1>Что происходит в голове<br>у <span>вашего клиента</span></h1>
+  <p class="hero-sub">Как изменился клиент специалистов по рекламе, что ему нужно в 2026 году и как это влияет на специалистов по рекламе</p>
+  <div class="hero-blocks">
+    <div class="hb"><div class="hb-icon">📈</div><div class="hb-num">+30–50%</div><div class="hb-title">Рост стоимости привлечения клиента</div><div class="hb-text">Стоимость привлечения клиента выросла в среднем на 30–50%. Бюджеты те же — результат хуже.</div></div>
+    <div class="hb"><div class="hb-icon">⚠️</div><div class="hb-title">Закупка рекламы больше не работает как раньше</div><div class="hb-text">Рекламная слепота, рост CPM (стоимость 1000 показов), устаревшие форматы. Просто «купить рекламу у блогера» — это больше не стратегия, а лотерея.</div></div>
+    <div class="hb"><div class="hb-icon">🔒</div><div class="hb-title">Серая зона: площадки под вопросом</div><div class="hb-text">ФАС, блокировки, юридическая неопределённость. Instagram запрещён, Telegram и YouTube — под ударом.</div></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<section class="sec" id="brain">
+  <div class="sec-title">Мозг клиента <span>2026</span></div>
+  <p class="sec-sub">Нажимайте на каждую зону, чтобы увидеть, что изменилось в голове вашего клиента и что ему от вас нужно</p>
+  <div class="bg" id="BG"></div>
+</section>
+<div class="divider"></div>
+
+<section class="sec" id="quiz">
+  <div class="sec-title" style="margin-bottom:8px">Проверьте себя</div>
+  <p class="sec-sub">4 ситуации из реальной практики. Как бы вы поступили?</p>
+  <div id="QB"></div>
+  <div id="QR" style="display:none;text-align:center;margin-top:36px"></div>
+</section>
+<div class="divider"></div>
+
+<section class="rm-sec">
+  <div class="sec-title">Маршрутная карта <span>специалиста 2026</span></div>
+  <p class="sec-sub">Что вы должны уметь давать клиенту на современном рынке</p>
+  <div class="rm">
+    <div class="rm-line"></div>
+    <div class="rm-s"><div class="rm-dot red">01</div><div class="rm-c"><h4>Маркетинговая стратегия</h4><p>Анализ клиента, ЦА, продукта. Позиционирование. План продвижения по 6-7 площадкам с конкретными KPI. Не «купить рекламу», а выстроить систему.</p></div></div>
+    <div class="rm-s"><div class="rm-dot blk">02</div><div class="rm-c"><h4>Мультиканальная реклама</h4><p>Все форматы на всех площадках — Instagram, Telegram, YouTube, TikTok, ВК, Дзен. Закупка + контент-завод + UGC + таргет + офлайн + СМИ. Не одна соцсеть, а комплекс.</p></div></div>
+    <div class="rm-s"><div class="rm-dot red">03</div><div class="rm-c"><h4>Аналитика в деньгах</h4><p>CAC, LTV, ROMI, ДРР — вы считаете не охваты, а окупаемость. Клиент видит: потратил столько — заработал столько. Вы говорите на языке денег.</p></div></div>
+    <div class="rm-s"><div class="rm-dot blk">04</div><div class="rm-c"><h4>Контент и воронки</h4><p>Помощь клиенту с контентом, сценариями, воронками, прогревами. Вы строите путь от первого касания до покупки. Контент-завод, UGC-креаторы, Reels-стратегия.</p></div></div>
+    <div class="rm-s"><div class="rm-dot red">05</div><div class="rm-c"><h4>Юридическая грамотность</h4><p>Маркировка рекламы, токены ЕРИР, договоры с блогерами, риски ФАС. Вы защищаете клиента от штрафов — это конкурентное преимущество.</p></div></div>
+    <div class="rm-s"><div class="rm-dot blk">06</div><div class="rm-c"><h4>Результат = деньги + видимость бренда</h4><p>Итог вашей работы — рост продаж и узнаваемости клиента. Вы мыслите как маркетолог, работаете как команда из одного человека, считаете как финансист.</p></div></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<section class="concl">
+  <h2>Вы уже не можете работать <span style="color:#d92027">как раньше</span></h2>
+  <div class="concl-block"><span class="accent">Реальность</span><p>Если будете думать о том, что это прогрев — вы потеряете очень много времени. <strong>Вы уже потеряли 2025 год, когда эти изменения были в разгаре. Сейчас это уже не изменения — это состоявшиеся факты.</strong></p></div>
+  <div class="concl-block"><span class="accent">Посредники больше не нужны</span><p>Закупщик рекламы, как и продажник рекламы — это посреднический функционал, который уже давно в прошлом. <strong>Реклама — это часть маркетинга.</strong> Если вы не мыслите категориями результата для клиента в деньгах и видимости бренда на рынке — вы не нужны клиенту.</p></div>
+  <div class="concl-block"><span class="accent">Один специалист > команда дилетантов</span><p>Бизнес не заинтересован набирать огромную команду, где каждый тянет одеяло на себя. Любой бизнес заинтересован в <strong>комплексном специалисте</strong>, который и маркетинговую стратегию пропишет, и реализует её.</p></div>
+  <div class="concl-block"><span class="accent">Профессионал, а не исполнитель</span><p>Нельзя реализовывать бюджет, не зная позиционирование клиента, его продукт и что происходит с людьми через трафик. <strong>Бизнесу нужен профессионал, который умеет считать маркетинговые показатели, а не прячет глаза от аббревиатур.</strong></p></div>
+  <div class="concl-hl"><h3>Хорошая новость</h3><p>С использованием всех новых форматов рекламы, продвижения и инструментов можно увеличить окупаемость гораздо больше, чем 3-4 года назад. Появилось гораздо больше возможностей. Рынок проходит жёсткую перестройку, которая уже поделила специалистов на тех, кто совершил переход, и тех, кто либо перейдёт — либо навсегда уйдёт с рынка.</p></div>
+</section>
+
+<div class="footer">Данные: Forbes, Ведомости, AdIndex, Sostav, eLama, ADPASS, АКАР, АБА, Smart Ranking · Март 2026<br>Школа Александры Самородовой · «Маркетолог в сфере рекламы»</div>
+
+</div>
+<script id="mozg-embed-script">
+(function(){
+
+const N=[
+{id:'block',icon:'🚫',label:'Площадки блокируют',tag:'Тревога',hint:'Где теперь рекламироваться?',
+needs:['Умение работать на 6-7 площадках','Перевод клиента с площадки на площадку','Все форматы рекламы, не только закупка','Маркетинговое видение: как площадка влияет на результат'],
+body:`
+<div class="fact"><div class="fact-label">Что произошло</div>С <strong>1 сентября 2025</strong> запрещена реклама в Instagram. <strong>5 марта 2026</strong> ФАС назвала незаконной рекламу в Telegram и YouTube. Уже возбуждены первые дела.</div>
+
+<div class="bubble-wrap"><div class="bubble-btn" onclick="showBubble(this)">🤯 Что думает клиент? Жми!</div><div class="bubble"><div class="bubble-box">«Где мне теперь рекламироваться? Instagram закрыт, Telegram под вопросом, YouTube — тоже. Я потерял все каналы, которые работали годами.<br><br><strong>Мне нужен человек, который проложит путь через всё это.</strong>»</div><div class="bubble-emoji">😰</div></div></div>
+
+<div class="alex" id="alex-block"><div class="alex-ava">👩‍🦱</div><div class="alex-body"><div class="alex-name">Александра Самородова</div><div class="alex-text"><span class="hl">Стоп. Ничего страшного не произошло.</span><br><br>Мы, как люди, которые пережили блокировку Instagram и продолжаем работать в этой сети, знаем — <span class="hl">бизнес не перестаёт существовать</span>, даже если уходит какая-то социальная сеть.<br><br>Вы не сможете уйти с Instagram или другой соцсети полностью. Всё, что делается на государственном уровне, <span class="hl">не приведёт к тому, что люди уйдут</span> из этой соцсети или мессенджера. Они там останутся. А это значит, что мы, как маркетологи в сфере рекламы, <span class="hl">должны уметь работать с этой аудиторией, не нарушая закон</span>.</div></div></div>
+
+<div class="reveal"><div class="reveal-btn" onclick="toggleReveal(this)">💡 А что это значит для вас?</div><div class="reveal-content"><div class="reveal-inner">Способность работать в новых условиях зависит от двух факторов: <strong>ваших навыков работы с разными площадками</strong> (причём все форматы рекламы, не только закупка) и <strong>маркетингового видения</strong> — как работа в той или иной площадке влияет на результат клиента в целом.<br><br>Сейчас, как никогда, клиент нуждается в вас. Всё это время вы можете переживать и тревожиться, что рынок изменился, <strong>а можете зарабатывать</strong> — потому что клиент так же растерян и ему нужно проложить новый путь.<br><br><strong>Однако плохая новость:</strong> просто закупщиком или просто продажником рекламы вы быть не можете — это сразу приведёт к уходу с рынка.</div></div></div>
+
+<div class="reveal"><div class="reveal-btn" onclick="toggleReveal(this)">📜 Справка: а как в Китае?</div><div class="reveal-content"><div class="reveal-inner"><strong>В Китае с 2009 года заблокированы:</strong> Facebook, Instagram, YouTube, WhatsApp, Twitter, Google, Wikipedia, Pinterest, Spotify, Twitch, Reddit и десятки других сервисов.<br><br>При этом с VPN люди продолжают сидеть в запрещённых соцсетях, и оборот рекламы не прекратился. Мессенджер <strong>WeChat</strong> стал агрегатором всех соцсетей и бизнес-процессов — в нём можно вести блог, покупать товары, оплачивать счета, вести бизнес-страницу и покупать рекламу.<br><br>К 2028 году в России тоже будут пытаться сделать что-то похожее с Max. Если у технологической державы Китай система суверенного интернета устаканилась спустя <strong>десятки лет</strong> — у нас этот процесс тоже займёт время.<br><br><strong>Ключевое:</strong> вы не можете уйти с Instagram или любой другой соцсети. Люди там останутся. А значит — мы должны уметь работать с этой аудиторией.</div></div></div>
+`},
+
+{id:'money',icon:'💰',label:'Результат в деньгах',tag:'Требование',hint:'Не охваты, а прибыль',
+needs:['Считать CAC, LTV, ROMI, ДРР','Отчитываться в деньгах, а не в охватах','Связывать рекламу с продажами клиента','Понимать юнит-экономику проекта'],
+body:`
+<div class="fact"><div class="fact-label">Что произошло</div>В 2026 году любой бизнес — малый или крупный — находится в одних реалиях:</div>
+<div class="ptags"><span class="ptag">💰 Налоговое давление</span><span class="ptag">⚖️ Государственное давление</span><span class="ptag">📋 Смена законодательства</span><span class="ptag">📈 Инфляция расходов</span><span class="ptag">🏦 Высокая ключевая ставка</span><span class="ptag">💸 Высокие издержки на маркетинг</span></div>
+<div class="fact">Всё это приводит к тому, что любой бизнес сейчас <strong>оптимизирует фонд оплаты труда</strong> и требует от каждого вложенного рубля измеримой отдачи.</div>
+
+<div class="bubble-wrap"><div class="bubble-btn" onclick="showBubble(this)">🤯 Что думает клиент? Жми!</div><div class="bubble"><div class="bubble-box">«Меня не интересуют охваты, просмотры и даже цена подписчика. Мне нужно знать: <strong>сколько денег я потратил — сколько заработал</strong>.<br><br>Сколько стоит один лид, один клиент, какова окупаемость. Если маркетолог не может мне это посчитать — <strong>зачем он мне?</strong>»</div><div class="bubble-emoji">😤</div></div></div>
+
+<div class="reveal"><div class="reveal-btn" onclick="toggleReveal(this)">📊 Что такое медиаинфляция?</div><div class="reveal-content"><div class="reveal-inner"><strong>Медиаинфляция</strong> — это насколько подорожало разместить рекламу по сравнению с прошлым годом. В 2026 году размещение рекламы подорожало на <strong>15–28%</strong>. У блогеров — на <strong>25%+</strong>. При том же бюджете клиент получает меньше охвата и меньше результата.</div></div></div>
+
+<div class="alex show"><div class="alex-ava">👩‍🦱</div><div class="alex-body"><div class="alex-name">Александра Самородова</div><div class="alex-text">Бизнесу нужен профессионал, который понимает в рекламе и <span class="hl">умеет считать маркетинговые показатели</span>, а не прячет глаза от маркетинговых аббревиатур. Отчёт из 3 цифр — охват, просмотры, переходы — <span class="hl">клиент больше не принимает</span>.</div></div></div>
+`},
+
+{id:'expensive',icon:'📈',label:'Реклама дорожает',tag:'Реальность',hint:'Форматы устарели',
+needs:['Комплексная стратегия вместо одной закупки','Новые форматы: UGC, контент-завод, таргет','Умение окупить бюджет через связку инструментов','Работа с воронками и контентом, не только с блогерами'],
+body:`
+<div class="fact"><div class="fact-label">Что произошло</div>Все помнят мыльные пузыри, когда блогеры сильно завышали стоимость рекламы, а параллельно росло количество рекламы, что привело к <strong>рекламной слепоте</strong>. Все рекламные форматы, которые были ранее, уже не работают на потребителя — он наелся этого всего.</div>
+<div class="sr"><div class="sc"><div class="n">+60–80%</div><div class="l">рост CPM <span style="color:#bbb">(стоимость 1000 показов)</span> в Telegram за 2 года</div></div><div class="sc"><div class="n">1→20₽</div><div class="l">стоимость одного просмотра: Instagram → Telegram</div></div></div>
+
+<div class="bubble-wrap"><div class="bubble-btn" onclick="showBubble(this)">🤯 Что думает клиент? Жми!</div><div class="bubble"><div class="bubble-box">«Раньше я платил блогеру 50К — и получал продажи. Теперь плачу 150К — и получаю <strong>меньше, чем раньше за 50</strong>. Что происходит?!»</div><div class="bubble-emoji">🫠</div></div></div>
+
+<div class="reveal"><div class="reveal-btn" onclick="toggleReveal(this)">💡 А что это значит для нас?</div><div class="reveal-content"><div class="reveal-inner"><strong>Закупка рекламы у блогеров перестала быть единственным форматом</strong>, потому что она не даёт той эффективности, ради которой мы все это начинали. Мы используем более эффективные форматы продвижения и адаптируем закупку рекламы под элементы маркетинговой стратегии, чтобы это в комплексе сработало.</div></div></div>
+
+<div class="alex show"><div class="alex-ava">👩‍🦱</div><div class="alex-body"><div class="alex-name">Александра Самородова</div><div class="alex-text">С использованием всех этих форматов рекламы, продвижений и новых инструментов я <span class="hl">увеличила окупаемость рекламы гораздо больше</span>, чем это было 3-4 года назад. Появилось гораздо больше возможностей и реально полезных инструментов. <span class="hl">Мне непонятно, почему вы на это закрываете глаза.</span></div></div></div>
+`},
+
+{id:'complex',icon:'🎯',label:'Нужен комплексный специалист',tag:'Потребность',hint:'Не закупщик, а маркетолог',
+needs:['Маркетинговая стратегия от А до Я','Умение заменить 3-5 узких специалистов','Работа на результат клиента в деньгах','Понимание продукта, ЦА, позиционирования'],
+body:`
+<div class="fact"><div class="fact-label">Что произошло</div>Большинство компаний пытаются вести рекламу самостоятельно — обжигаются — и ищут того, кто закроет всё. Но «просто закупщика» уже не берут.</div>
+
+<div class="bubble-wrap"><div class="bubble-btn" onclick="showBubble(this)">🤯 Что думает клиент? Жми!</div><div class="bubble"><div class="bubble-box">«Мне не нужен закупщик, который просто подберёт блогера. Мне нужен <strong>один человек</strong>, который напишет стратегию, подберёт площадки, посчитает окупаемость, сделает маркировку, разберётся с контентом и <strong>отчитается в деньгах</strong>.<br><br>Я не хочу платить пятерым — я хочу одного профессионала.»</div><div class="bubble-emoji">💼</div></div></div>
+
+<div class="bars"><div class="brow"><div class="blbl">Маркетинговая стратегия</div><div class="btrk"><div class="bfil r" style="--w:95%">Критически важно</div></div></div><div class="brow"><div class="blbl">Мультиканальность</div><div class="btrk"><div class="bfil r" style="--w:90%">6-7 площадок</div></div></div><div class="brow"><div class="blbl">Аналитика в деньгах</div><div class="btrk"><div class="bfil d" style="--w:88%">CAC, LTV, ROMI</div></div></div><div class="brow"><div class="blbl">Контент + UGC</div><div class="btrk"><div class="bfil d" style="--w:82%">Под результат</div></div></div><div class="brow"><div class="blbl">Маркировка + риски</div><div class="btrk"><div class="bfil d" style="--w:78%">Обязательно</div></div></div><div class="brow"><div class="blbl">Просто закупка</div><div class="btrk"><div class="bfil g" style="--w:15%">Легко заменить кем угодно</div></div></div></div>
+
+<div class="alex show"><div class="alex-ava">👩‍🦱</div><div class="alex-body"><div class="alex-name">Александра Самородова</div><div class="alex-text">Сегодня закупщики должны <span class="hl">переквалифицироваться в маркетологов</span>, чтобы понимать более широкий контекст рекламы. Наша задача — стать специалистами 2 в 1. <span class="hl">Рынок изменился</span>, и без навыков маркетинга будет сложно расти и приносить результаты клиентам.</div></div></div>
+`},
+
+{id:'trust',icon:'🛡',label:'Кризис доверия к рекламе',tag:'Барьер',hint:'Аудитория не верит',
+needs:['Строить воронки и прогревы','Создавать контент, выстраивающий доверие','Работать с репутацией клиента','Понимать путь клиента от касания до покупки'],
+body:`
+<div class="fact"><div class="fact-label">Что произошло</div>Аудитория устала от рекламы. «Успешный успех» вызывает <strong>отторжение</strong>. Люди не покупают импульсивно — цикл решения вырос до <strong>2-8 недель</strong>. Они читают отзывы, проверяют, сравнивают.</div>
+
+<div class="bubble-wrap"><div class="bubble-btn" onclick="showBubble(this)">🤯 Что думает клиент? Жми!</div><div class="bubble"><div class="bubble-box">«Мой клиент не покупает после одной рекламы. Нужны прогревы, воронки, контент, доказательства. <strong>Мне нужен специалист, который построит доверие</strong>, а не просто купит размещение.»</div><div class="bubble-emoji">🤔</div></div></div>
+
+<div class="reveal"><div class="reveal-btn" onclick="toggleReveal(this)">💡 Что это значит для вас?</div><div class="reveal-content"><div class="reveal-inner">Просто «купить рекламу» — это обеспечить визит на страницу, где доверия нет. Результата не будет, клиент уйдёт. <strong>Ваша ценность — в умении выстроить путь от первого касания до покупки</strong>, используя контент, воронки и стратегию.</div></div></div>
+`},
+
+{id:'offline',icon:'📍',label:'Офлайн-реклама',tag:'Страховка',hint:'Скрытый ресурс',
+needs:['Понимание офлайн-форматов: наружка, СМИ, PR','Умение связать офлайн с digital-стратегией','Работа с дополнительными касаниями','Страховка клиента при блокировках'],
+body:`
+<div class="fact"><div class="fact-label">Почему это важно</div>Офлайн-реклама — <strong>страховка клиента при блокировках</strong>. Дополнительное касание, которое работает в связке с контентом на позиционирование и видимость бренда. Дополнительные источники трафика для ниш, где в офлайне больше внимания.</div>
+
+<div class="reveal"><div class="reveal-btn" onclick="toggleReveal(this)">🌍 Мировая статистика</div><div class="reveal-content"><div class="reveal-inner">Во многих мировых аналитических отчётах 2025 года подтверждается: <strong>клиенты по-прежнему принимают решения о покупке в том числе через офлайн-рекламу</strong>. Наружная реклама, работа со СМИ, PR — всё это работает на узнаваемость и доверие, особенно когда digital-каналы нестабильны.</div></div></div>
+
+<div class="alex show"><div class="alex-ava">👩‍🦱</div><div class="alex-body"><div class="alex-name">Александра Самородова</div><div class="alex-text">Если мы хотим быть <span class="hl">универсальными специалистами в рекламе</span>, профессионалами, а не дилетантами — не получится закрывать глаза на то, что в целом работает на результат клиента.</div></div></div>
+`},
+
+{id:'strategy',icon:'🧭',label:'Нет стратегии',tag:'Пробел',hint:'Бизнес без системы',
+needs:['Написание маркетинговой стратегии (50–200К)','Аудит текущего маркетинга клиента','Выстраивание системы: от рекламы до продажи','Понимание позиционирования, продукта, ЦА'],
+body:`
+<div class="fact"><div class="fact-label">Что произошло</div>Большинство МСБ никогда не имело нормальной маркетинговой стратегии. Работали по принципу: <strong>дал деньги блогеру — получил продажи</strong>. Этот принцип сломался.</div>
+
+<div class="bubble-wrap"><div class="bubble-btn" onclick="showBubble(this)">🤯 Что думает клиент? Жми!</div><div class="bubble"><div class="bubble-box">«Запустили рекламу — не работает, <strong>не понимаю почему</strong>. Охваты выросли на 200%, а продажи те же. Контент разрозненный, метрики скачут.<br><br>Мне нужен человек, который <strong>соберёт всё в систему</strong>.»</div><div class="bubble-emoji">😵‍💫</div></div></div>
+
+<div class="reveal"><div class="reveal-btn" onclick="toggleReveal(this)">💰 Сколько это стоит?</div><div class="reveal-content"><div class="reveal-inner">Это ваша самая высокооплачиваемая компетенция. <strong>Маркетинговая стратегия стоит от 50 до 200К.</strong> Клиент готов платить — потому что без стратегии он сливает бюджет. Нельзя реализовывать рекламный бюджет, не зная позиционирование клиента, его продукт и что происходит с людьми через трафик.</div></div></div>
+
+<div class="alex show"><div class="alex-ava">👩‍🦱</div><div class="alex-body"><div class="alex-name">Александра Самородова, уроки 16 потока</div><div class="alex-text">В отличие от закупщика, который работает в рамках одной соцсети, <span class="hl">маркетолог выстраивает комплексные стратегии</span>, используя множество различных инструментов, адаптированных под конкретного клиента.</div></div></div>
+`}
+];
+
+const Q=[
+{q:'ФАС в марте 2026 признала рекламу незаконной на каких площадках?',ctx:'Это произошло 5 марта 2026 года',opts:['Только Instagram и Facebook','Telegram, YouTube, WhatsApp, Instagram, Facebook','Только Telegram','Все российские площадки'],c:1,fb:'Верно. ФАС назвала незаконной рекламу на всех площадках с ограниченным доступом. Клиент растерян — и именно сейчас ему нужен проводник, который умеет работать в новых условиях.'},
+{q:'Клиент приходит: «Охваты хорошие, а продаж нет». Что ответите?',ctx:'Реальная ситуация — каждый второй клиент',opts:['Нужно увеличить бюджет','Нужно сменить блогера','Проблема в отсутствии стратегии и воронки','Реклама у блогеров не работает'],c:2,fb:'Верно. Стратегия связывает рекламу с продажами. Без неё любой бюджет сливается. Стратегия стоит 50–200К — и клиент готов платить.'},
+{q:'Какую метрику клиент ставит выше всего?',ctx:'Что бизнес хочет видеть в отчёте',opts:['Охваты и просмотры','Количество подписчиков','ROMI и CAC — окупаемость в деньгах','Количество размещений'],c:2,fb:'Верно. Сколько потратил — сколько заработал. Бизнесу нужен профессионал, который умеет считать.'},
+{q:'Бюджет 500К/мес. С Instagram на Telegram — охват упал в 3-10 раз. Что предложите?',ctx:'CPV: Instagram 1-2₽, Telegram 3-20₽',opts:['Увеличить бюджет','Вернуться в Instagram','Мультиканальность + контент + воронки','Отказаться от блогеров'],c:2,fb:'Верно. Одна площадка — зависимость. Мы адаптируем закупку под стратегию, чтобы комплекс сработал.'}
+];
+
+// === FUNCTIONS ===
+function showBubble(btn){
+  btn.classList.add('clicked');
+  const wrap=btn.closest('.bubble-wrap');
+  wrap.querySelector('.bubble').classList.add('show');
+  // show alex response if exists
+  const alexEl=wrap.nextElementSibling;
+  if(alexEl&&alexEl.classList.contains('alex'))alexEl.classList.add('show');
+}
+
+function toggleReveal(btn){
+  const content=btn.nextElementSibling;
+  content.classList.toggle('open');
+  btn.textContent=content.classList.contains('open')?btn.textContent.replace('▸','▾'):btn.textContent;
+}
+
+let active=null;
+function renderBrain(){
+  const g=document.getElementById('BG');g.innerHTML='';
+  N.forEach(n=>{
+    const c=document.createElement('div');c.className='bc';c.id='bc-'+n.id;
+    c.innerHTML=`<div class="bc-top"><span class="bc-ico">${n.icon}</span><span class="bc-lbl">${n.label}</span><span class="bc-tag">${n.tag}</span></div><div class="bc-hint">${n.hint}</div><span class="bc-arr">›</span>`;
+    c.onclick=()=>toggle(n.id);
+    g.appendChild(c);
+    const d=document.createElement('div');d.className='ad';d.id='ad-'+n.id;
+    const nh=`<div class="needs"><div class="needs-t">🎯 Что клиенту нужно от вас</div><div class="needs-g">${n.needs.map(x=>`<div class="need">${x}</div>`).join('')}</div></div>`;
+    d.innerHTML=`<div class="ad-in">${n.body}${nh}</div>`;
+    g.appendChild(d);
+  });
+}
+
+function toggle(id){
+  const was=active===id;
+  document.querySelectorAll('.bc').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('.ad').forEach(d=>d.classList.remove('open'));
+  if(was){active=null;return;}
+  document.getElementById('bc-'+id).classList.add('on');
+  const d=document.getElementById('ad-'+id);d.classList.add('open');
+  active=id;
+  setTimeout(()=>{d.querySelectorAll('.bfil').forEach(b=>b.classList.add('go'))},100);
+  setTimeout(()=>{document.getElementById('bc-'+id).scrollIntoView({behavior:'smooth',block:'start'})},50);
+}
+
+function renderQuiz(){
+  const b=document.getElementById('QB');b.innerHTML='';let ans=0,sc=0;
+  Q.forEach((q,i)=>{
+    const c=document.createElement('div');c.className='qc';
+    c.innerHTML=`<div class="qq">${i+1}. ${q.q}</div><div class="qctx">${q.ctx}</div><div class="qopts" id="qo${i}">${q.opts.map((o,j)=>`<div class="qo" data-i="${i}" data-j="${j}"><div class="om">${String.fromCharCode(65+j)}</div><div>${o}</div></div>`).join('')}</div><div class="qfb" id="qf${i}"></div>`;
+    b.appendChild(c);
+  });
+  b.onclick=e=>{
+    const o=e.target.closest('.qo');if(!o)return;
+    const i=+o.dataset.i,j=+o.dataset.j,w=document.getElementById('qo'+i);
+    if(w.classList.contains('x'))return;w.classList.add('x');
+    w.querySelectorAll('.qo').forEach((el,k)=>{if(k===Q[i].c)el.classList.add('ok');else if(k===j&&k!==Q[i].c)el.classList.add('no');el.style.pointerEvents='none';});
+    const f=document.getElementById('qf'+i);
+    if(j===Q[i].c){f.className='qfb sh y';f.innerHTML='✓ '+Q[i].fb;sc++;}else{f.className='qfb sh n';f.innerHTML='✗ '+Q[i].fb;}
+    ans++;
+    if(ans===Q.length){const r=document.getElementById('QR');r.style.display='block';const p=Math.round(sc/Q.length*100);
+    r.innerHTML=`<div style="font-family:'Unbounded',sans-serif;font-size:42px;font-weight:800;color:${p>=75?'#1a8a5c':'#d92027'}">${sc}/${Q.length}</div><div style="font-size:14px;color:#888;max-width:480px;margin:14px auto 0">${p>=75?'Вы понимаете рынок. Вопрос — используете ли вы всё это в работе? Время перехода — сейчас.':p>=50?'Часть реалий вы упускаете. Ваши клиенты уже живут в этих реалиях.':'Рынок изменился сильнее, чем вы думали. Это возможность разобраться, пока не потеряли клиентов.'}</div>`;}
+  };
+}
+
+document.addEventListener('DOMContentLoaded',()=>{renderBrain();renderQuiz();});
+
+})();
+</script>
+  </div>
+  <div style="text-align:center;padding:24px 0;font-size:13px;color:#999">
+    Школа Александры Самородовой · 17-й поток · 2026
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    persona:"Я — бизнес.",
+    q:"Результаты с рекламы у блогеров уже не те. Возьму ли я специалиста, который предлагает мне только рекламу у блогеров?",
+    opts:[
+      {text:"Да, если у него хорошие кейсы — значит, он профессионал",correct:false},
+      {text:"Нет — мне нужен тот, кто предложит комплекс инструментов, а не одну закупку",correct:true},
+    ],
+    insight:"Стоимость привлечения клиента через блогеров выросла на 30–50%. Просто «купить рекламу» — это больше не стратегия, а лотерея. Бизнес ищет специалиста, который <span class='r'>влияет на результат в деньгах</span>, а не просто реализует бюджет.",
+    tag:"Рекламная слепота"
+  },
+  {
+    persona:"Я — бизнес.",
+    q:"Я знаю ключевые маркетинговые метрики: CAC, LTV, ROMI, ДРР. Найму ли я человека, который не понимает эти аббревиатуры, не знает, как влиять на них, и не понимает, как это влияет на общий результат продаж?",
+    opts:[
+      {text:"Нет — мне нужен специалист, который говорит на языке денег, а не охватов",correct:true},
+      {text:"Да, если он хорошо закупает рекламу — метрики это не его зона",correct:false},
+    ],
+    insight:"В 2026 году бизнес оценивает рекламу не по охватам и подписчикам, а по <span class='r'>окупаемости, юнит-экономике и управляемому результату</span>. Не получится быть специалистом, который говорит с клиентом на языке стоимости подписчика или — не дай бог — охвата. Только окупаемость и предсказуемый результат.",
+    tag:"Язык денег"
+  },
+  {
+    data_insert:{label:"Данные рынка · 2025–2026",text:"Объём продажи рекламы у блогеров <strong>сократился на 80%</strong> (данные АБА). Рекламная слепота, рост CPM, устаревшие форматы. Клиент не готов платить за «просто размещение» — он хочет <strong>прогнозируемый результат</strong>."},
+    persona:"Я — бизнес.",
+    q:"Я вижу, что окупаемость зависит от комплекса действий — позиционирования, контента, воронок, аналитики — а не только от того, как проведена рекламная кампания. Кого я найму?",
+    opts:[
+      {text:"Того, кто оказывает комплекс услуг: стратегию + контент + рекламу + аналитику",correct:true},
+      {text:"Того, кто работает по старинке только с рекламой у блогеров",correct:false},
+    ],
+    insight:"Бизнес не заинтересован в 5 узких исполнителях, каждый из которых тянет одеяло на себя. Он заинтересован в <span class='r'>одном комплексном специалисте</span>, который и стратегию пропишет, и реализует её.",
+    tag:"Комплексный подход"
+  },
+  {
+    persona:"Я — бизнес.",
+    q:"Мне лучше нанять трёх разных специалистов — кто-то работает с контентом, кто-то с маркетингом, кто-то с рекламой — или одного эффективного специалиста, который действительно повлияет на мои результаты в продажах?",
+    opts:[
+      {text:"Трёх — каждый профессионал в своём деле",correct:false},
+      {text:"Одного комплексного — он выстроит систему и реально повлияет на продажи",correct:true},
+    ],
+    insight:"Один специалист, который мыслит стратегически, обходится бизнесу дешевле и приносит больше результата, чем команда узких исполнителей без общей стратегии. <span class='r'>Бизнесу нужен маркетолог, а не набор рук.</span>",
+    tag:"Один > команда"
+  },
+  {
+    data_insert:{label:"Аналитика · Рекламный рынок РФ",text:"Рекламный рынок России достиг <strong>~1 трлн ₽</strong>. Деньги есть — но перетекли к <strong>комплексным специалистам</strong>. Доля UGC в рекламных бюджетах выросла с 28% до 51%."},
+    persona:"Я — бизнес.",
+    q:"Нужно ли мне в 2026 году работать с трафиком в мессенджере MAX, в Telegram, ВК, Дзене — или достаточно одной-двух площадок?",
+    opts:[
+      {text:"Достаточно одной-двух — зачем распыляться",correct:false},
+      {text:"Нужна мультиканальность — каждая площадка даёт свою аудиторию и результат",correct:true},
+    ],
+    insight:"Бизнес в 2026 году работает с <span class='r'>6–7 площадками одновременно</span>: Instagram, Telegram, YouTube, TikTok, ВК, Дзен, MAX + офлайн. Специалист, который умеет только 2–3 соцсети, оставляет деньги на столе.",
+    tag:"Мультиканальность"
+  },
+  {
+    persona:"Я — селлер на маркетплейсе.",
+    q:"Что мне принесёт больше результата — закупить рекламу у блогеров или организовать контент-завод с UGC-креаторами?",
+    opts:[
+      {text:"Закупить рекламу — это проверенный способ",correct:false},
+      {text:"Контент-завод + UGC — системно, дешевле и масштабируемо",correct:true},
+    ],
+    insight:"UGC-контент конвертирует в 2–4 раза лучше, чем классическая реклама у блогеров. Контент-завод — это <span class='r'>система, которая работает постоянно</span>, а не одноразовая интеграция. За создание контент-завода клиент платит 100–300 тыс. ₽.",
+    tag:"UGC > классика"
+  },
+  {
+    data_insert:{label:"Юридические изменения · 2025–2026",text:"Запрет рекламы в Instagram с 1 сентября 2025. Обязательная маркировка рекламы. 3% сбор с доходов от интернет-рекламы. Штрафы до 500 000 ₽. Специалист, <strong>который не разбирается в этом — юридический риск для клиента</strong>."},
+    persona:"Я — бизнес.",
+    q:"Буду ли я работать со специалистом, который не разбирается в маркировке рекламы, токенах ЕРИР и рисках ФАС?",
+    opts:[
+      {text:"Нет — это юридический риск, мне нужна защита от штрафов",correct:true},
+      {text:"Да, если он хорошо закупает — маркировку разберём отдельно",correct:false},
+    ],
+    insight:"Маркировка — обязательна по закону, штрафы до 500 000 ₽. Специалист, который <span class='r'>защищает клиента от штрафов</span>, — это конкурентное преимущество и отдельный способ заработка.",
+    tag:"Юридическая грамотность"
+  },
+  {
+    persona:"Я — бизнес, кафе в регионе.",
+    q:"Мне нужен поток клиентов в конкретную локацию. Реклама у блогера с аудиторией по всей России мне поможет?",
+    opts:[
+      {text:"Да, чем больше охват — тем лучше",correct:false},
+      {text:"Нет — мне нужен локальный PR, гео-таргет, контент-стратегия и воронки",correct:true},
+    ],
+    insight:"Блогер с аудиторией по всей России не приведёт клиентов в кафе. Бизнесу нужен <span class='r'>комплексный маркетинг: позиционирование + гео + контент + воронки + локальный PR</span>. Закупщик этого не умеет.",
+    tag:"Локальный маркетинг"
+  },
+  {
+    persona:"Я — бизнес.",
+    q:"Специалист показывает мне отчёт: «охват 500 000, CPM 200 рублей, 3 блогера отработали». Это то, что мне нужно?",
+    opts:[
+      {text:"Да — хороший охват за адекватные деньги",correct:false},
+      {text:"Нет — мне нужно знать: сколько вложил, сколько заработал, какой ROMI и что делать дальше",correct:true},
+    ],
+    insight:"В 2026 году клиент требует <span class='r'>предсказуемый управляемый результат</span>: юнит-экономику, прогноз, стратегию масштабирования. Бизнес говорит на языке денег, а не охватов.",
+    tag:"Результат в деньгах"
+  },
+  {
+    data_insert:{label:"Вакансии · 2026",text:"Посмотрите вакансии на hh.ru прямо сейчас — <strong>они другие</strong>. Маркетинговая стратегия, KPI, воронки, мультиканальность, аналитика. Половину аббревиатур вы не знаете. <strong>В 26 году это стыдно.</strong> Вас этому не научат на повышениях квалификации по закупке — потому что закупка это один из немногих инструментов, причём не основной."},
+    persona:"Я — бизнес. Я размещаю вакансию.",
+    q:"Мне нужен специалист, который повлияет на мои продажи. Я подробно описываю: маркетинговая стратегия, аналитика, воронки, мультиканальность, KPI, работа с контентом. Откликается человек, у которого в резюме написано «менеджер по закупке рекламы, опыт работы с блогерами». Приглашу ли я его на собеседование?",
+    opts:[
+      {text:"Да — опыт в рекламе есть, может подойдёт",correct:false},
+      {text:"Нет — его резюме вообще не соответствует моей вакансии. Зачем мне ему отвечать?",correct:true},
+    ],
+    insight:"Поэтому так много отказов и игнора на вакансиях. Не потому, что клиентам не нужны специалисты — специалисты нужны как никогда. А потому, что откликаются люди, которые <span class='r'>изначально не соответствуют вакансии</span>. Это то же самое, что откликнуться, будучи юристом, на вакансию бухгалтера. Вроде оба работают с документами — но это совершенно разные профессии.",
+    tag:"Ваше позиционирование"
+  },
+];
+
+let currentQ=0,score=0,answered=false;
+
+function startQuiz(){
+  document.getElementById('intro').style.display='none';
+  document.getElementById('quiz-wrap').style.display='block';
+  window.scrollTo(0,0);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const c=document.getElementById('q-container');
+  const q=QUESTIONS[currentQ];
+  answered=false;
+
+  document.getElementById('prog-fill').style.width=((currentQ)/QUESTIONS.length*100)+'%';
+  document.getElementById('prog-text').textContent=`Вопрос ${currentQ+1} из ${QUESTIONS.length}`;
+
+  let html='<div class="q-screen active">';
+  if(q.data_insert){
+    html+=`<div class="data-insert"><div class="di-label">${q.data_insert.label}</div><div class="di-text">${q.data_insert.text}</div></div>`;
+  }
+  html+=`<div class="q-context">${q.tag}</div>`;
+  html+=`<div class="q-persona">${q.persona}</div>`;
+  html+=`<div class="q-title">${q.q}</div>`;
+  html+=`<div class="q-opts" id="q-opts">`;
+  q.opts.forEach((o,i)=>{html+=`<div class="q-opt" id="opt-${i}" onclick="selectOpt(${i})">${o.text}</div>`;});
+  html+=`</div>`;
+  html+=`<div class="insight" id="insight"><div class="insight-label">Что на самом деле</div><div class="insight-text">${q.insight}</div></div>`;
+  html+=`<button class="next-btn" id="next-btn" onclick="nextQuestion()">Следующий вопрос →</button>`;
+  html+=`</div>`;
+  c.innerHTML=html;
+  window.scrollTo({top:document.getElementById('q-container').offsetTop-80,behavior:'smooth'});
+}
+
+function selectOpt(i){
+  if(answered)return;answered=true;
+  const q=QUESTIONS[currentQ];
+  q.opts.forEach((o,j)=>{
+    const el=document.getElementById('opt-'+j);
+    if(o.correct)el.classList.add('correct');
+    else if(j===i&&!o.correct)el.classList.add('wrong');
+    el.style.cursor='default';
+  });
+  if(q.opts[i].correct)score++;
+  document.getElementById('insight').classList.add('show');
+  const btn=document.getElementById('next-btn');btn.classList.add('show');
+  btn.textContent=currentQ<QUESTIONS.length-1?'Следующий вопрос →':'Посмотреть результаты →';
+  setTimeout(()=>{document.getElementById('insight').scrollIntoView({behavior:'smooth',block:'center'})},200);
+}
+
+function nextQuestion(){
+  currentQ++;
+  if(currentQ<QUESTIONS.length)renderQuestion();
+  else showResults();
+}
+
+function showResults(){
+  document.getElementById('quiz-wrap').style.display='none';
+  const r=document.getElementById('results');r.style.display='block';
+  window.scrollTo(0,0);
+
+  const pct=Math.round(score/QUESTIONS.length*100);
+  let verdict='';
+  if(pct>=80)verdict='Вы понимаете, чего хочет клиент.<br>Вопрос: <span style="color:var(--red)">умеете ли вы это давать?</span>';
+  else if(pct>=50)verdict='Вы частично понимаете новый рынок,<br>но <span style="color:var(--red)">критические пробелы</span> уже стоят вам клиентов.';
+  else verdict='Клиент 2026 года <span style="color:var(--red)">говорит на другом языке</span>.<br>И этот язык вам пока незнаком.';
+
+  r.innerHTML=`
+    <div style="text-align:center;margin-bottom:40px">
+      <div style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:12px">Ваш результат</div>
+      <div class="res-score">${score}/${QUESTIONS.length}</div>
+      <div class="res-verdict">${verdict}</div>
+    </div>
+
+    <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;margin-bottom:20px">Ключевые выводы:</div>
+
+    <div class="res-block" style="border-left:3px solid var(--red)">
+      <h4>1. Рынок изменился — и уже вымыл узких специалистов</h4>
+      <p>Это произошло не «когда-нибудь» — это произошло в 2025 году. Объём продаж рекламы упал на 80%. Закупка рекламы — это 0,001% от того, что работает на результат клиента. У многих — отказы на вакансии, игнор при откликах — потому что вы уже не соответствуете тому, что от вас требуется.</p>
+    </div>
+
+    <div class="res-block" style="border-left:3px solid var(--red)">
+      <h4>2. Клиент изменился</h4>
+      <p>Он больше не покупает «размещение у блогера». Он покупает результат: стратегию, аналитику, контент, воронки, мультиканальность. Он говорит на языке ROMI, CAC, LTV — а не охватов. И нанимает тех, кто говорит на том же языке.</p>
+    </div>
+
+    <div class="res-block" style="border-left:3px solid var(--red)">
+      <h4>3. Ваше позиционирование устарело</h4>
+      <p>Вы преподносите себя в резюме и клиенту так же, как клиенту не нужно. Посмотрите описания вакансий: стратегия, KPI, воронки, аналитика. А в вашем резюме — «закупка рекламы у блогеров». Пока вы представляете себя по-старому, вы конкурируете в нише, которой больше не существует.</p>
+    </div>
+
+    <div class="res-block" style="border-left:3px solid var(--red)">
+      <h4>4. Вас этому не научат на повышениях квалификации по закупке</h4>
+      <p>Потому что закупка — это один из немногих инструментов, причём не основной. Вас не обучат этому на классических обучениях по маркетингу — потому что там голимая теория, где руками вы это делать не сможете.</p>
+    </div>
+
+    <div class="res-block" style="border-left:3px solid #16a34a;background:#f0fdf4">
+      <h4 style="color:#166534">5. В изменениях нет ничего страшного — в них есть деньги</h4>
+      <p style="color:#166534">Каждая услуга, которую изучают маркетологи нового формата, стоит гораздо больше, чем закупка рекламы. Маркетинговая стратегия — от 50 до 200 тыс. ₽. Контент-завод — от 100 до 300 тыс. ₽. Комплексное ведение — 200–300 тыс. ₽/мес с одного клиента. Сопротивляться нет смысла — выгоднее адаптироваться.</p>
+    </div>
+
+    <div class="final-cta">
+      <div style="font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,30px);font-weight:900;line-height:1.3;margin-bottom:16px">
+        Закрывается набор на 17-й поток
+      </div>
+      <div style="font-size:16px;color:#ccc;line-height:1.7;max-width:560px;margin:0 auto 8px">
+        Ждать больше нет времени и нет смысла. Продуманы разные выгодные условия, чтобы каждый смог обучиться.
+      </div>
+      <div style="font-size:15px;color:#999;line-height:1.7;max-width:560px;margin:0 auto">
+        Хочется, чтобы специалисты, которые уже в рынке, не хоронили свой потенциал — а сделали его фундаментом для роста. Ваш опыт — это ценность. Осталось добавить инструменты, за которые клиент платит в 2026 году.
+      </div>
+      <a href="https://t.me/alina_sevalkina" target="_blank" rel="noopener noreferrer" class="cta-btn">
+        Написать помощнику →
+      </a>
+      <div style="font-size:13px;color:#555;margin-top:16px;line-height:1.5">
+        С 18-го потока вы выпуститесь только к декабрю-январю — теряете целый год.
+      </div>
+    </div>
+
+    <div style="text-align:center;padding:24px 0;font-size:13px;color:#999">
+      Школа Александры Самородовой · 17-й поток · 2026
+    </div>
+  `;
+  // Show the deep dive wrapper
+  document.getElementById('deep-dive-wrapper').style.display='block';
+}
+
+function toggleDeepDive(){
+  const el=document.getElementById('deep-dive-frame');
+  el.style.display=el.style.display==='none'?'block':'none';
+  if(el.style.display==='block') setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+</script>
+</body>
+</html>
